@@ -39,28 +39,34 @@ if selection not in options:
 selected_display, window_name = options[selection]
 r = subprocess.run(
     [
+        "ionice", "-c", "3",
         TERMINAL_EXEC,
         '--hold',
         '-e',
         FFPLAY_EXEC,
-#        "-raw_format", "uyvy422",
 #        "-raw_format", "v210",
-#        "-raw_format", "yuv422p10",
 
-#        "-raw_format", "argb",
 #        "-raw_format", "0rgb",
 #        "-raw_format", "rgb0",
 #        "-format_code", "Hp60",
 #        "-format_code", "Hp30",
 #        "-format_code", "4k30",
 
-        #"-format_code", "wqh6",
+#        "-raw_format", "uyvy422",
+#        "-raw_format", "yuv422p10",
+#        "-raw_format", "argb",
+
+#        "-format_code", "Hp60",
+#        "-format_code", "4k60",
+#        "-format_code", "4k30",
+
+#        "-format_code", "wqh6",
         "-fflags", "nobuffer",
         "-flags", "low_delay",
         "-probesize", "32",
         "-analyzeduration", "0",
         "-avioflags", "direct",
-        "-max_delay", "0",
+        "-max_delay", "1",
         "-queue_size", "36864000",
         '-f', 'decklink',
         "-i", selected_display,
@@ -71,7 +77,10 @@ r = subprocess.run(
         "-framedrop",
         "-an",
         "-fs",
-        "-sws_flags", "neighbor",
+
+#        "-sws_flags", "neighbor",
+#        "-sws_flags", "fast_bilinear",
+
         "-vf", "setpts=0",
     ],
 )

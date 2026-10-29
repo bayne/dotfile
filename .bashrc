@@ -326,3 +326,5 @@ if [ -f '/home/bpayne/google-cloud-sdk/path.bash.inc' ]; then . '/home/bpayne/go
 
 # The next line enables shell command completion for gcloud.
 if [ -f '/home/bpayne/google-cloud-sdk/completion.bash.inc' ]; then . '/home/bpayne/google-cloud-sdk/completion.bash.inc'; fi
+
+. "$HOME/.local/bin/env"
