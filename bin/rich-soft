@@ -17,7 +17,8 @@ Same options as `rich`, e.g. `rich-soft -m README.md`.
 
 from __future__ import annotations
 
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 import rich_cli.markdown  # registers rich-cli's CodeBlock: ours must be registered after it
 from rich.cells import cell_len
@@ -44,8 +45,13 @@ class SoftWrapCodeBlock(rich_cli.markdown.CodeBlock):
         width = options.max_width - 2 * MARGIN
         # Code nested in lists or quotes goes through render_lines, which crops anything
         # wider than the available width: keep rich's word wrapping there.
-        nested = options.max_width < getattr(self.markdown, "render_width", console.width)
-        fits = all(cell_len(line) <= width for line in code.expandtabs(syntax.tab_size).split("\n"))
+        nested = options.max_width < getattr(
+            self.markdown, "render_width", console.width
+        )
+        fits = all(
+            cell_len(line) <= width
+            for line in code.expandtabs(syntax.tab_size).split("\n")
+        )
 
         if nested or fits:
             yield from super().__rich_console__(console, options)
@@ -89,6 +95,17 @@ Markdown.__rich_console__ = _record_width(Markdown.__rich_console__)  # type: ig
 Console.print = _uncropped(Console.print)  # type: ignore[method-assign]
 
 if __name__ == "__main__":
+    import sys
+
     from rich_cli.__main__ import run
 
-    run()
+    markdown = any(
+        arg in ("-m", "--markdown") or arg.endswith(".md") for arg in sys.argv[1:]
+    )
+    try:
+        run()  # exits through click
+    finally:
+        # rich separates markdown blocks with blank lines but not the last one from the shell
+        # prompt; without it, tmux-thumbs would copy the prompt along with the last block.
+        if markdown:
+            print()
