@@ -290,6 +290,8 @@ alias cb="flatpak run app.getclipboard.Clipboard"
 alias au='sudo apt update && sudo apt upgrade'
 alias clcl='click-clop'
 alias pmr='print-my-ride'
+# rich-cli whose code blocks soft-wrap long lines, so tmux-thumbs copies them whole
+alias r='~/Code/mine/dotfile/bin/rich-soft --force-terminal -w 127 -c -m'
 vhich() {
     vim "$(which "$1")"
 }
