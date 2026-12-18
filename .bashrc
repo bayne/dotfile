@@ -217,6 +217,10 @@ fi
 if [[ -e ~/.cl.sh ]]; then
     . ~/.cl.sh
 fi
+# work-specific aliases; kept out of this public repo
+if [[ -e ~/.work.sh ]]; then
+    . ~/.work.sh
+fi
 
 
 
@@ -260,10 +264,6 @@ export SDKMAN_DIR="$HOME/.sdkman"
 
 SF_AC_BASH_SETUP_PATH=/home/bpayne/.cache/sf/autocomplete/bash_setup && test -f $SF_AC_BASH_SETUP_PATH && source $SF_AC_BASH_SETUP_PATH; # sf autocomplete setup
 alias dcb-history='F=$(dcb -H | sort -r | hs | cut -f3 -d" ") && [[ -n $F ]] && dcb $F'
-alias aws-nonprod='devx cloud aws-login -r "arn:aws:iam::001797876521:role/HuluAdPlatformTeamAccess"'
-alias aws-prod='devx cloud aws-login -r "arn:aws:iam::644248783419:role/HuluAdPlatformTeamAccess"'
-alias aws-dcops='devx cloud aws-login -r "arn:aws:iam::584878871707:role/HuluAdPlatformTeamAccess"'
-alias vault-nonprod-invoicing='eval $(devx locksmith env-vars -s invoicing-v2 -n 5ccc787a795f940104e5132b -e staging)'
 
 export DOCKER_HOST=unix://${XDG_RUNTIME_DIR}/podman/podman.sock
 export TESTCONTAINERS_RYUK_DISABLED=true
