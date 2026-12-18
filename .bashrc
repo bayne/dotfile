@@ -217,6 +217,10 @@ fi
 if [[ -e ~/.cl.sh ]]; then
     . ~/.cl.sh
 fi
+# work-specific aliases; kept out of this public repo
+if [[ -e ~/.work.sh ]]; then
+    . ~/.work.sh
+fi
 
 
 
