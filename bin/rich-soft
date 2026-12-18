@@ -1,0 +1,94 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = [
+#     "rich-cli==1.8.1",
+# ]
+# ///
+"""rich-cli whose markdown code blocks soft-wrap long lines instead of breaking them.
+
+rich word-wraps code at the console width, so copying a long line (tmux copy
+mode, tmux-thumbs blocks) gives it back broken in two. Here a code line longer
+than the available width is written unbroken and the terminal wraps it: tmux
+records the wrap, so `capture-pane -J` and tmux-thumbs return the original line.
+
+Same options as `rich`, e.g. `rich-soft -m README.md`.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Iterable
+
+import rich_cli.markdown  # registers rich-cli's CodeBlock: ours must be registered after it
+from rich.cells import cell_len
+from rich.console import Console
+from rich.markdown import Markdown
+from rich.segment import Segment
+from rich.syntax import Syntax
+
+MARGIN = 4  # rich-cli pads code blocks with Padding(syntax, (0, 4))
+
+
+class SoftWrapCodeBlock(rich_cli.markdown.CodeBlock):
+    """rich-cli's code block, writing lines that overflow it unbroken."""
+
+    @classmethod
+    def create(cls, markdown: Markdown, node: Any) -> SoftWrapCodeBlock:
+        block = super().create(markdown, node)
+        block.markdown = markdown
+        return block
+
+    def __rich_console__(self, console: Console, options: Any) -> Iterable[Any]:
+        code = str(self.text).rstrip()
+        syntax = Syntax(code, self.lexer_name, theme=self.theme, word_wrap=True)
+        width = options.max_width - 2 * MARGIN
+        # Code nested in lists or quotes goes through render_lines, which crops anything
+        # wider than the available width: keep rich's word wrapping there.
+        nested = options.max_width < getattr(self.markdown, "render_width", console.width)
+        fits = all(cell_len(line) <= width for line in code.expandtabs(syntax.tab_size).split("\n"))
+
+        if nested or fits:
+            yield from super().__rich_console__(console, options)
+            return
+
+        ends_on_nl, processed_code = syntax._process_code(code)
+        text = syntax.highlight(processed_code)
+        if not ends_on_nl:
+            text.remove_suffix("\n")
+        base_style = syntax._get_base_style()
+        margin = Segment(" " * MARGIN)
+
+        for line in text.split("\n", allow_blank=True):
+            yield margin
+            yield from line.render(console)
+            if line.cell_len < width and not base_style.transparent_background:
+                yield Segment(" " * (width - line.cell_len), base_style)
+            yield Segment.line()
+
+
+def _record_width(render: Any) -> Any:
+    def __rich_console__(self: Markdown, console: Console, options: Any) -> Any:
+        self.render_width = options.max_width
+        return render(self, console, options)
+
+    return __rich_console__
+
+
+def _uncropped(print_: Any) -> Any:
+    # Console.print crops every line at the console width by default, which would
+    # cut the long code lines instead of letting the terminal wrap them.
+    def print(self: Console, *objects: Any, **kwargs: Any) -> None:
+        kwargs.setdefault("crop", False)
+        print_(self, *objects, **kwargs)
+
+    return print
+
+
+Markdown.elements["code_block"] = SoftWrapCodeBlock
+Markdown.__rich_console__ = _record_width(Markdown.__rich_console__)  # type: ignore[method-assign]
+Console.print = _uncropped(Console.print)  # type: ignore[method-assign]
+
+if __name__ == "__main__":
+    from rich_cli.__main__ import run
+
+    run()
