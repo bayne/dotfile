@@ -214,6 +214,10 @@ fi
 if [[ -e ~/.rec.sh ]]; then
     . ~/.rec.sh
 fi
+if [[ -e ~/.cl.sh ]]; then
+    . ~/.cl.sh
+fi
+
 
 
 sops-init() {
@@ -332,3 +336,5 @@ if [ -f '/home/bpayne/google-cloud-sdk/path.bash.inc' ]; then . '/home/bpayne/go
 if [ -f '/home/bpayne/google-cloud-sdk/completion.bash.inc' ]; then . '/home/bpayne/google-cloud-sdk/completion.bash.inc'; fi
 
 . "$HOME/.local/bin/env"
+alias r='rich --force-terminal -w 127 -c -m'
+export GCX_TELEMETRY=disabled
